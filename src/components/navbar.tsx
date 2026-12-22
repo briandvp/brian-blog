@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, BookOpen, ShoppingBag, User, Settings, LogIn, LogOut, Plus } from "lucide-react";
+import { Menu, Home, BookOpen, ShoppingBag, ShoppingCart, User, Settings, LogIn, LogOut, Plus } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/contexts/auth-context";
+import { useCart } from "@/contexts/cart-context";
 import { useLanguage } from "@/contexts/language-context";
+import { LanguageSelector } from "@/components/language-selector";
 import { AuthModal } from "@/components/auth/auth-modal";
 import {
   DropdownMenu,
@@ -18,8 +20,11 @@ import {
 
 export function Navbar() {
   const { user, logout } = useAuth();
+  const { state: cartState, openCart } = useCart();
   const { t } = useLanguage();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const canAccessStore = user?.role === 'ADMIN' || user?.role === 'AUTHOR';
+  const showCartButton = canAccessStore;
   
   return (
     <header className="bg-[#42403e] py-4 sticky top-0 z-50 shadow-lg">
@@ -53,7 +58,28 @@ export function Navbar() {
           </nav>
 
           {/* Acciones - Desktop */}
-          <div className="hidden lg:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-3">
+            {/* Selector de idioma público (ES / EN) */}
+            <LanguageSelector variant="navbar" />
+
+            {/* Botón de carrito */}
+            {showCartButton && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={openCart}
+                aria-label={t('nav.cart')}
+                className="relative text-white hover:text-[#D4AF37] hover:bg-white/5 transition-all duration-300"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {cartState.itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4AF37] text-[#2b2927] text-[11px] font-bold flex items-center justify-center shadow">
+                    {cartState.itemCount > 99 ? '99+' : cartState.itemCount}
+                  </span>
+                )}
+              </Button>
+            )}
+
             {/* Autenticación - Desktop */}
             {user ? (
               <DropdownMenu>
@@ -114,6 +140,27 @@ export function Navbar() {
 
           {/* Hamburguesa - solo móvil, lado derecho */}
           <div className="flex lg:hidden items-center space-x-2">
+            {/* Selector de idioma público móvil (ES / EN) */}
+            <LanguageSelector variant="navbar" />
+
+            {/* Botón de carrito móvil */}
+            {showCartButton && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={openCart}
+                aria-label={t('nav.cart')}
+                className="relative text-white hover:bg-white/10 transition-colors"
+              >
+                <ShoppingCart className="h-5 w-5" />
+                {cartState.itemCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4AF37] text-[#2b2927] text-[11px] font-bold flex items-center justify-center shadow">
+                    {cartState.itemCount > 99 ? '99+' : cartState.itemCount}
+                  </span>
+                )}
+              </Button>
+            )}
+
             {/* Menú hamburguesa - solo móvil */}
             <Sheet>
               <SheetTrigger asChild>
@@ -214,7 +261,10 @@ function MobileSidebar() {
           <NavItem href="/" icon={Home} label={t('nav.home')} />
           <NavItem href="/blog" icon={BookOpen} label={t('nav.blog')} />
           {(user?.role === 'ADMIN' || user?.role === 'AUTHOR') && (
-            <NavItem href="/tienda" icon={ShoppingBag} label={t('nav.store')} />
+            <>
+              <NavItem href="/tienda" icon={ShoppingBag} label={t('nav.store')} />
+              <NavItem href="/carrito" icon={ShoppingCart} label={t('nav.cart')} />
+            </>
           )}
           {user?.role === 'ADMIN' && (
             <>
@@ -246,6 +296,10 @@ function MobileSidebar() {
           </div>
         )}
 
+        <div className="pt-4 space-y-2 border-t border-gray-600/50">
+          <LanguageSelector variant="mobile" />
+        </div>
+
         <div className="pt-4 space-y-1 border-t border-gray-600/50">
           {user ? (
             <button
@@ -271,7 +325,7 @@ function MobileSidebar() {
       <div className="p-6 border-t border-gray-600/50">
         <div className="text-center">
           <p className="text-gray-300 text-xs mb-3">
-            Blog de referencia en estoicismo
+            {t('nav.mobileTagline')}
           </p>
           <div className="flex justify-center space-x-4">
             <Link href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Twitter">

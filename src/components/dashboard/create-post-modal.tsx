@@ -13,7 +13,6 @@ interface CreatePostModalProps {
 export function CreatePostModal({ onClose, onSubmit }: CreatePostModalProps) {
   const [formData, setFormData] = useState({
     title: "",
-    excerpt: "",
     content: "",
     category: "General",
     featuredImage: "",
@@ -119,21 +118,6 @@ export function CreatePostModal({ onClose, onSubmit }: CreatePostModalProps) {
                   <option value="published">Publicado</option>
                 </select>
               </div>
-            </div>
-
-            {/* Excerpt */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Resumen *
-              </label>
-              <textarea
-                value={formData.excerpt}
-                onChange={(e) => handleChange("excerpt", e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#42403e] focus:border-transparent"
-                placeholder="Escribe un breve resumen de tu publicación..."
-                required
-              />
             </div>
 
             {/* Featured image */}

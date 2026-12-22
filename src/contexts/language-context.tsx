@@ -28,6 +28,17 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.language': 'Idioma',
     'nav.cart': 'Carrito',
     'nav.welcomeText': 'Blog sobre estoicismo y desarrollo personal',
+    'nav.mobileTagline': 'Blog de referencia en estoicismo',
+
+    // Footer
+    'footer.privacy': 'Política de privacidad',
+    'footer.legal': 'Aviso legal',
+    'footer.cookies': 'Política de cookies',
+    'footer.terms': 'Condiciones de venta',
+    'footer.cookieNotice': 'Utilizamos cookies propias y de terceros para mejorar nuestros servicios y mostrarle contenido relacionado con sus preferencias mediante el análisis de sus hábitos de navegación. Puede obtener más información',
+    'footer.here': 'aquí',
+    'footer.settings': 'Configuración',
+    'footer.accept': 'Aceptar',
     
     // Configuración de idioma
     'language.spanish': 'Español',
@@ -248,6 +259,17 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.language': 'Language',
     'nav.cart': 'Cart',
     'nav.welcomeText': 'Blog about stoicism and personal development',
+    'nav.mobileTagline': 'Reference blog on stoicism',
+
+    // Footer
+    'footer.privacy': 'Privacy Policy',
+    'footer.legal': 'Legal Notice',
+    'footer.cookies': 'Cookie Policy',
+    'footer.terms': 'Terms of Sale',
+    'footer.cookieNotice': 'We use our own and third-party cookies to improve our services and show you content related to your preferences by analyzing your browsing habits. You can learn more',
+    'footer.here': 'here',
+    'footer.settings': 'Settings',
+    'footer.accept': 'Accept',
     
     // Language settings
     'language.spanish': 'Español',

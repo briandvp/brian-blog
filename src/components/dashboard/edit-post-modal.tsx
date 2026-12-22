@@ -14,7 +14,6 @@ interface EditPostModalProps {
 export function EditPostModal({ post, onClose, onSubmit }: EditPostModalProps) {
   const [formData, setFormData] = useState({
     title: "",
-    excerpt: "",
     content: "",
     category: "General",
     featuredImage: "",
@@ -33,7 +32,6 @@ export function EditPostModal({ post, onClose, onSubmit }: EditPostModalProps) {
     if (post) {
       setFormData({
         title: post.title || "",
-        excerpt: post.excerpt || "",
         content: post.content || "",
         category: post.category || "General",
         featuredImage: post.featuredImage || "",
@@ -44,10 +42,8 @@ export function EditPostModal({ post, onClose, onSubmit }: EditPostModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('=== SUBMIT DEBUG ===');
-    console.log('formData:', formData);
-    console.log('formData.content length:', formData.content?.length);
-    onSubmit({ ...post, ...formData });
+    const { excerpt: _ignoredExcerpt, ...restPost } = post || {};
+    onSubmit({ ...restPost, ...formData });
   };
 
   const handleChange = (field: string, value: string) => {
@@ -153,21 +149,6 @@ export function EditPostModal({ post, onClose, onSubmit }: EditPostModalProps) {
                   <option value="archived">Archivado</option>
                 </select>
               </div>
-            </div>
-
-            {/* Excerpt */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Resumen *
-              </label>
-              <textarea
-                value={formData.excerpt}
-                onChange={(e) => handleChange("excerpt", e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#42403e] focus:border-transparent"
-                placeholder="Escribe un breve resumen de tu publicación..."
-                required
-              />
             </div>
 
             {/* Content */}

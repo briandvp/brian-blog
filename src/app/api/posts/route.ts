@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { notifySubscribersAboutNewPost } from '@/lib/smtp-notifications';
+import { createPlainExcerpt } from '@/lib/blog-utils';
 
 // GET /api/posts - Obtener todos los posts
 export async function GET(request: NextRequest) {
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
       id: post.id,
       title: post.title,
       content: post.content,
-      excerpt: post.excerpt || post.content.substring(0, 150) + '...',
+      excerpt: createPlainExcerpt(null, post.content),
       featuredImage: post.featuredImage,
       category: post.category,
       status: post.published ? 'published' : 'draft',
@@ -159,12 +160,12 @@ export async function POST(request: NextRequest) {
       data: {
         title,
         content,
-        excerpt: excerpt || content.substring(0, 150) + '...',
+        excerpt: createPlainExcerpt(null, content),
         featuredImage: featuredImage || null,
         category: category || 'General',
         titleEn: titleEn || null,
         contentEn: contentEn || null,
-        excerptEn: excerptEn || null,
+        excerptEn: contentEn ? createPlainExcerpt(null, contentEn) : null,
         categoryEn: categoryEn || null,
         published: status === 'published',
         authorId: author.id
@@ -185,7 +186,7 @@ export async function POST(request: NextRequest) {
       id: newPost.id,
       title: newPost.title,
       content: newPost.content,
-      excerpt: newPost.excerpt || newPost.content.substring(0, 150) + '...',
+      excerpt: createPlainExcerpt(null, newPost.content),
       featuredImage: newPost.featuredImage,
       category: newPost.category,
       status: newPost.published ? 'published' : 'draft',

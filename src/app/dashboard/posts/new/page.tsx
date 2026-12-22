@@ -20,7 +20,6 @@ export default function NewPost() {
   const router = useRouter();
   const [post, setPost] = useState({
     title: "",
-    excerpt: "",
     content: "",
     category: "",
     tags: "",
@@ -164,22 +163,6 @@ export default function NewPost() {
                     placeholder="Escribe un título atractivo..."
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#42403e] focus:border-transparent text-lg"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Extracto
-                  </label>
-                  <Textarea
-                    value={post.excerpt}
-                    onChange={(e) => handleInputChange("excerpt", e.target.value)}
-                    placeholder="Breve descripción del artículo..."
-                    rows={3}
-                    className="w-full"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    {post.excerpt.length}/160 caracteres
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -406,12 +389,6 @@ export default function NewPost() {
                       {readingTime} min de lectura
                     </div>
                   </div>
-                  
-                  {post.excerpt && (
-                    <p className="text-lg text-gray-600 leading-relaxed">
-                      {post.excerpt}
-                    </p>
-                  )}
                 </header>
                 
                 <div className="prose prose-lg max-w-none">

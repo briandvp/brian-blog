@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { notifySubscribersAboutNewPost } from '@/lib/smtp-notifications';
+import { createPlainExcerpt } from '@/lib/blog-utils';
 
 // GET /api/posts/[id] - Obtener un post específico por ID
 export async function GET(
@@ -49,7 +50,7 @@ export async function GET(
     const useEnglish = lang === 'en';
     const title = useEnglish && post.titleEn ? post.titleEn : post.title;
     const content = useEnglish && post.contentEn ? post.contentEn : post.content;
-    const excerpt = useEnglish && post.excerptEn ? post.excerptEn : (post.excerpt || post.content.substring(0, 150) + '...');
+    const excerpt = createPlainExcerpt(null, content);
     const category = useEnglish && post.categoryEn ? post.categoryEn : post.category;
 
     // Conteo real de comentarios aprobados (incluye respuestas)
@@ -133,18 +134,22 @@ export async function PUT(
     // Extraer campos en inglés si vienen en el body
     const { titleEn, contentEn, excerptEn, categoryEn } = body;
 
-    // Actualizar el post en la base de datos
+    // Actualizar el post en la base de datos (el resumen se genera siempre desde el contenido)
     const updatedPost = await prisma.post.update({
       where: { id: postId },
       data: {
         ...(title && { title }),
-        ...(content && { content }),
-        ...(excerpt && { excerpt }),
+        ...(content && {
+          content,
+          excerpt: createPlainExcerpt(null, content),
+        }),
         ...(featuredImage !== undefined && { featuredImage: featuredImage || null }),
         ...(category && { category }),
         ...(titleEn !== undefined && { titleEn }),
-        ...(contentEn !== undefined && { contentEn }),
-        ...(excerptEn !== undefined && { excerptEn }),
+        ...(contentEn !== undefined && {
+          contentEn,
+          excerptEn: contentEn ? createPlainExcerpt(null, contentEn) : null,
+        }),
         ...(categoryEn !== undefined && { categoryEn }),
         ...(status && { published: status === 'published' })
       },
@@ -189,7 +194,7 @@ export async function PUT(
       id: updatedPost.id,
       title: updatedPost.title,
       content: updatedPost.content,
-      excerpt: updatedPost.excerpt || updatedPost.content.substring(0, 150) + '...',
+      excerpt: createPlainExcerpt(null, updatedPost.content),
       featuredImage: updatedPost.featuredImage,
       category: updatedPost.category,
       status: updatedPost.published ? 'published' : 'draft',
@@ -261,7 +266,7 @@ export async function DELETE(
       id: existingPost.id,
       title: existingPost.title,
       content: existingPost.content,
-      excerpt: existingPost.excerpt || existingPost.content.substring(0, 150) + '...',
+      excerpt: createPlainExcerpt(null, existingPost.content),
       category: existingPost.category,
       status: existingPost.published ? 'published' : 'draft',
       views: existingPost.views,

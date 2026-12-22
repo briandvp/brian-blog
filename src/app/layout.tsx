@@ -5,6 +5,8 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { ThemeProvider } from "@/components/theme-provider"
 import { CartProvider } from "@/contexts/cart-context"
+import { CartDrawer } from "@/components/cart-drawer"
+import { Toaster } from "@/components/ui/sonner"
 import { AuthProvider } from "@/contexts/auth-context"
 import { LanguageProvider } from "@/contexts/language-context"
 import { LanguageSync } from "@/components/language-sync"
@@ -48,6 +50,8 @@ export default function RootLayout({
                   </main>
                   <Footer />
                 </div>
+                <CartDrawer />
+                <Toaster position="bottom-left" richColors />
               </CartProvider>
             </AuthProvider>
           </LanguageProvider>
