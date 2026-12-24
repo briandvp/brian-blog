@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS } from '@/lib/permissions';
 
 // PUT /api/home-comments/[id] - Actualizar un home comment
 export async function PUT(
@@ -7,6 +9,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id } = await params;
     const body = await request.json();
     const { status } = body;
@@ -45,6 +50,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id } = await params;
 
     // Eliminar también las respuestas asociadas

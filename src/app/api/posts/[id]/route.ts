@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { notifySubscribersAboutNewPost } from '@/lib/smtp-notifications';
 import { createPlainExcerpt } from '@/lib/blog-utils';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS, canManageResource } from '@/lib/permissions';
 
 // GET /api/posts/[id] - Obtener un post específico por ID
 export async function GET(
@@ -99,6 +101,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.EDIT_OWN_POSTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id: postId } = await params;
     const body = await request.json();
     const { title, content, excerpt, category, featuredImage, status } = body;
@@ -124,6 +129,13 @@ export async function PUT(
       return NextResponse.json(
         { error: 'Post no encontrado' },
         { status: 404 }
+      );
+    }
+
+    if (!canManageResource(auth.user, existingPost.authorId)) {
+      return NextResponse.json(
+        { error: 'No tienes permiso para editar esta publicación' },
+        { status: 403 }
       );
     }
 
@@ -231,6 +243,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.DELETE_OWN_POSTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id: postId } = await params;
 
     console.log('Deleting post with ID:', postId);
@@ -253,6 +268,13 @@ export async function DELETE(
       return NextResponse.json(
         { error: 'Post no encontrado' },
         { status: 404 }
+      );
+    }
+
+    if (!canManageResource(auth.user, existingPost.authorId)) {
+      return NextResponse.json(
+        { error: 'No tienes permiso para eliminar esta publicación' },
+        { status: 403 }
       );
     }
 

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS } from '@/lib/permissions';
 
 // GET /api/comments/admin - Obtener todos los comentarios para administración
 export async function GET(request: NextRequest) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const page = parseInt(searchParams.get('page') || '1');
@@ -85,6 +89,8 @@ export async function GET(request: NextRequest) {
 // PUT /api/comments/admin - Acciones masivas en comentarios
 export async function PUT(request: NextRequest) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
     let body;
     try {
       body = await request.json();

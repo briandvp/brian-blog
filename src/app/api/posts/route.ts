@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { notifySubscribersAboutNewPost } from '@/lib/smtp-notifications';
 import { createPlainExcerpt } from '@/lib/blog-utils';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS } from '@/lib/permissions';
 
 // GET /api/posts - Obtener todos los posts
 export async function GET(request: NextRequest) {
@@ -133,6 +135,9 @@ export async function GET(request: NextRequest) {
 // POST /api/posts - Crear nuevo post
 export async function POST(request: NextRequest) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.CREATE_POSTS);
+    if (auth instanceof NextResponse) return auth;
+
     const body = await request.json();
     const { title, content, excerpt, category, featuredImage, status = 'draft', titleEn, contentEn, excerptEn, categoryEn } = body;
 
@@ -146,16 +151,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Buscar un usuario existente
-    const author = await prisma.user.findFirst();
-    if (!author) {
-      return NextResponse.json(
-        { error: 'No hay usuarios registrados. Por favor, regístrate primero.' },
-        { status: 400 }
-      );
-    }
-
-    // Crear nuevo post en la base de datos
+    // Crear nuevo post en la base de datos con el usuario autenticado
     const newPost = await prisma.post.create({
       data: {
         title,
@@ -168,7 +164,7 @@ export async function POST(request: NextRequest) {
         excerptEn: contentEn ? createPlainExcerpt(null, contentEn) : null,
         categoryEn: categoryEn || null,
         published: status === 'published',
-        authorId: author.id
+        authorId: auth.user.id
       },
       include: {
         author: {

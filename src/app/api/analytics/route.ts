@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS } from '@/lib/permissions';
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await withAuth(req, AUTHOR_PERMISSIONS.VIEW_OWN_ANALYTICS);
+    if (auth instanceof NextResponse) return auth;
     // Total de vistas, visitantes y comentarios
     const posts = await prisma.post.findMany({
       where: {

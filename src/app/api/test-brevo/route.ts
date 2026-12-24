@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withAuth } from '@/lib/middleware';
+import { ADMIN_PERMISSIONS } from '@/lib/permissions';
 
 /**
  * Ruta de prueba para verificar la integración con la API de Brevo
@@ -6,6 +8,8 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 export async function GET(request: NextRequest) {
   try {
+    const auth = await withAuth(request, ADMIN_PERMISSIONS.MANAGE_SETTINGS);
+    if (auth instanceof NextResponse) return auth;
     const { searchParams } = new URL(request.url);
     const testEmail = searchParams.get('email') || 'test-api@example.com';
 

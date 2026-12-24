@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { withAuth } from '@/lib/middleware';
+import { AUTHOR_PERMISSIONS } from '@/lib/permissions';
 
 // GET /api/comments/[id] - Obtener un comentario específico
 export async function GET(
@@ -50,6 +52,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id } = await params;
     let body;
     try {
@@ -106,6 +111,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await withAuth(request, AUTHOR_PERMISSIONS.MODERATE_OWN_COMMENTS);
+    if (auth instanceof NextResponse) return auth;
+
     const { id } = await params;
     const comment = await prisma.comment.findUnique({
       where: { id },

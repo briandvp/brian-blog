@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createUser, getUserByEmail } from '@/lib/auth'
+import { createUser, getUserByEmail, setSessionCookie } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,18 +30,12 @@ export async function POST(request: NextRequest) {
 
     const user = await createUser(email, password, name)
 
-    // Establecer cookie de sesión tras el registro
+    // Establecer cookie de sesión firmada tras el registro
     const response = NextResponse.json({
       message: 'Usuario creado exitosamente',
       user,
     })
-    response.cookies.set('session', user.id, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 días
-    })
+    setSessionCookie(response, user.id)
     return response
   } catch (error) {
     console.error('Error en registro:', error)

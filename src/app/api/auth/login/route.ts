@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyUser } from '@/lib/auth'
+import { verifyUser, setSessionCookie } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,18 +21,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Establecer cookie de sesión simple basada en el id del usuario
+    // Establecer cookie de sesión firmada con HMAC-SHA256
     const response = NextResponse.json({
       message: 'Login exitoso',
       user,
     })
-    response.cookies.set('session', user.id, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 días
-    })
+    setSessionCookie(response, user.id)
     return response
   } catch (error) {
     console.error('Error en login:', error)
