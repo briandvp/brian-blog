@@ -318,12 +318,12 @@ export function HomeArticleComments() {
                     <div className="text-sm text-gray-600 bg-gray-100 p-4 rounded-md border border-gray-200">
                         <h4 className="font-bold mb-2 text-gray-800">Información sobre protección de datos</h4>
                         <ul className="list-disc pl-6 space-y-1 text-xs">
-                            <li>Responsable: Pedro Vivar Nuñez</li>
+                            <li>Responsable: Brian Gamarra</li>
                             <li>Fin del tratamiento: Controlar el spam, gestión de comentarios</li>
                             <li>Legitimación: Tu consentimiento</li>
                             <li>Comunicación de los datos: No se comunicarán los datos a terceros salvo por obligación legal.</li>
                             <li>Derechos: Acceso, rectificación, portabilidad, olvido.</li>
-                            <li>Contacto: <a href="mailto:web@diarioestoico.com" className="text-gold hover:underline">web@diarioestoico.com</a></li>
+                            <li>Contacto: <a href="mailto:contact@brianmep.com" className="text-gold hover:underline">contact@brianmep.com</a></li>
                             <li>Información adicional: Más información en <a href="/politica-privacidad/" className="text-gold hover:underline">Política de privacidad</a></li>
                         </ul>
                     </div>
